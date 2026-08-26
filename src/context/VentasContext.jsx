@@ -1,7 +1,8 @@
 import { createContext, useContext, useReducer } from 'react'
 import { useProductos } from './ProductosContext'
+import { getLocalDate } from '../utils/date'
 
-const today = new Date().toISOString().slice(0, 10)
+const today = getLocalDate()
 
 const initialSales = [
   { id: 1, cliente: 'María González', fecha: today, productoId: 1, cantidad: 2, precioUnitario: 12990, precioTotal: 25980 },
@@ -25,12 +26,23 @@ function salesReducer(sales, action) {
 const VentasContext = createContext(null)
 
 export function VentasProvider({ children }) {
-  const { products } = useProductos()
+  const { products, adjustStock } = useProductos()
   const [sales, dispatch] = useReducer(salesReducer, initialSales)
 
-  const addSale = (sale) => dispatch({ type: 'add', sale })
-  const updateSale = (sale) => dispatch({ type: 'update', sale })
-  const removeSale = (id) => dispatch({ type: 'remove', id })
+  const addSale = (sale) => { adjustStock(sale.productoId, -sale.cantidad); dispatch({ type: 'add', sale }) }
+  const updateSale = (sale) => {
+    const previousSale = sales.find((item) => item.id === sale.id)
+    if (previousSale) {
+      adjustStock(previousSale.productoId, previousSale.cantidad)
+      adjustStock(sale.productoId, -sale.cantidad)
+    }
+    dispatch({ type: 'update', sale })
+  }
+  const removeSale = (id) => {
+    const sale = sales.find((item) => item.id === id)
+    if (sale) adjustStock(sale.productoId, sale.cantidad)
+    dispatch({ type: 'remove', id })
+  }
 
   return <VentasContext.Provider value={{ sales, products, addSale, updateSale, removeSale }}>{children}</VentasContext.Provider>
 }
