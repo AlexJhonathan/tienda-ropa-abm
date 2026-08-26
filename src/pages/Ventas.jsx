@@ -1,0 +1,2 @@
+function Ventas() { return <section className="placeholder-page"><div className="placeholder-icon orange">↗</div><div className="eyebrow">OPERACIONES</div><h1>Ventas</h1><p>Próximamente</p><span>El registro y seguimiento de tus ventas va a estar disponible acá.</span></section> }
+export default Ventas

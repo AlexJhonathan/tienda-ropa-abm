@@ -1,0 +1,2 @@
+function Productos() { return <section className="placeholder-page"><div className="placeholder-icon">▦</div><div className="eyebrow">CATÁLOGO</div><h1>Productos</h1><p>Próximamente</p><span>Acá vas a poder administrar todos los productos de tu tienda.</span></section> }
+export default Productos

@@ -1,0 +1,2 @@
+function Dashboard() { return <section className="placeholder-page"><div className="placeholder-icon blue">◒</div><div className="eyebrow">RESUMEN</div><h1>Dashboard</h1><p>Próximamente</p><span>Muy pronto vas a poder consultar las métricas de tu negocio.</span></section> }
+export default Dashboard
