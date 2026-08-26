@@ -4,6 +4,7 @@ import InputField from '../components/common/InputField'
 import Modal from '../components/common/Modal'
 import Table from '../components/common/Table'
 import { useProductos } from '../context/ProductosContext'
+import { useVentas } from '../context/VentasContext'
 
 const categories = ['Remeras', 'Pantalones', 'Camperas', 'Vestidos', 'Calzado', 'Accesorios']
 const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
@@ -45,6 +46,7 @@ function ProductForm({ product, onSave, onCancel }) {
 
 function Productos() {
 	const { products, addProduct, updateProduct, removeProduct } = useProductos()
+	const { sales } = useVentas()
 	const [search, setSearch] = useState('')
 	const [isModalOpen, setIsModalOpen] = useState(false)
 	const [editingProduct, setEditingProduct] = useState(null)
@@ -53,7 +55,10 @@ function Productos() {
 	const openEdit = (product) => { setEditingProduct(product); setIsModalOpen(true) }
 	const closeModal = () => setIsModalOpen(false)
 	const saveProduct = (product) => { editingProduct ? updateProduct(product) : addProduct(product); closeModal() }
-	const deleteProduct = (product) => { if (window.confirm(`¿Eliminar "${product.nombre}"?`)) removeProduct(product.id) }
+	const deleteProduct = (product) => {
+		if (sales.some((sale) => sale.productoId === product.id)) { window.alert('No se puede eliminar un producto que tiene ventas asociadas.'); return }
+		if (window.confirm(`¿Eliminar "${product.nombre}"?`)) removeProduct(product.id)
+	}
 	const columns = [
 		{ key: 'nombre', label: 'Producto' }, { key: 'categoria', label: 'Categoría' }, { key: 'talla', label: 'Talla' }, { key: 'color', label: 'Color' },
 		{ key: 'precio', label: 'Precio', render: (product) => `$ ${product.precio.toLocaleString('es-AR')}` },

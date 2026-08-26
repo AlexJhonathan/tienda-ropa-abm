@@ -9,13 +9,18 @@ function Dashboard() {
 	const { sales } = useVentas()
 	const lowStockProducts = products.filter((product) => product.stock < 5)
 	const totalRevenue = sales.reduce((total, sale) => total + sale.precioTotal, 0)
-	const soldByProduct = products.map((product) => ({
-		...product,
-		sold: sales.filter((sale) => sale.productoId === product.id).reduce((total, sale) => total + sale.cantidad, 0),
-	})).sort((first, second) => second.sold - first.sold).slice(0, 5)
-	const categoryTotals = products.reduce((totals, product) => {
-		const sold = sales.filter((sale) => sale.productoId === product.id).reduce((total, sale) => total + sale.cantidad, 0)
-		totals[product.categoria] = (totals[product.categoria] || 0) + sold
+	const productById = Object.fromEntries(products.map((product) => [product.id, product]))
+	const soldByProduct = Object.values(sales.reduce((summary, sale) => {
+		const product = productById[sale.productoId]
+		const key = sale.productoId
+		const current = summary[key] || { id: key, nombre: sale.productoNombre || product?.nombre || 'Producto no disponible', categoria: sale.categoria || product?.categoria || 'Sin categoría', sold: 0 }
+		current.sold += sale.cantidad
+		summary[key] = current
+		return summary
+	}, {})).sort((first, second) => second.sold - first.sold).slice(0, 5)
+	const categoryTotals = sales.reduce((totals, sale) => {
+		const category = sale.categoria || productById[sale.productoId]?.categoria || 'Sin categoría'
+		totals[category] = (totals[category] || 0) + sale.cantidad
 		return totals
 	}, {})
 	const categoryEntries = Object.entries(categoryTotals).sort((first, second) => second[1] - first[1])
