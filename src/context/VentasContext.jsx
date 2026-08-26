@@ -36,7 +36,9 @@ export function VentasProvider({ children }) {
   const addSale = (sale) => { const nextSale = withProductSnapshot(sale); adjustStock(nextSale.productoId, -nextSale.cantidad); dispatch({ type: 'add', sale: nextSale }) }
   const updateSale = (sale) => {
     const previousSale = sales.find((item) => item.id === sale.id)
-    const nextSale = withProductSnapshot(sale)
+    const nextSale = previousSale && previousSale.productoId === sale.productoId
+      ? { ...sale, productoNombre: previousSale.productoNombre, categoria: previousSale.categoria }
+      : withProductSnapshot(sale)
     if (previousSale) {
       adjustStock(previousSale.productoId, previousSale.cantidad)
       adjustStock(nextSale.productoId, -nextSale.cantidad)

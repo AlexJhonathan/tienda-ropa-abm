@@ -54,14 +54,14 @@ function Ventas() {
 	const [isModalOpen, setIsModalOpen] = useState(false)
 	const [editingSale, setEditingSale] = useState(null)
 	const filteredSales = sales.filter((sale) => sale.cliente.toLowerCase().includes(search.toLowerCase()))
-	const productName = (productId) => products.find((product) => product.id === productId)?.nombre || 'Producto no disponible'
+	const productName = (sale) => sale.productoNombre || products.find((product) => product.id === sale.productoId)?.nombre || 'Producto no disponible'
 	const openNew = () => { setEditingSale(null); setIsModalOpen(true) }
 	const openEdit = (sale) => { setEditingSale(sale); setIsModalOpen(true) }
 	const closeModal = () => setIsModalOpen(false)
 	const saveSale = (sale) => { editingSale ? updateSale(sale) : addSale(sale); closeModal() }
 	const deleteSale = (sale) => { if (window.confirm(`¿Eliminar la venta de ${sale.cliente}?`)) removeSale(sale.id) }
 	const columns = [
-		{ key: 'cliente', label: 'Cliente' }, { key: 'fecha', label: 'Fecha' }, { key: 'productoId', label: 'Producto vendido', render: (sale) => productName(sale.productoId) }, { key: 'cantidad', label: 'Cantidad' },
+		{ key: 'cliente', label: 'Cliente' }, { key: 'fecha', label: 'Fecha' }, { key: 'productoId', label: 'Producto vendido', render: (sale) => productName(sale) }, { key: 'cantidad', label: 'Cantidad' },
 		{ key: 'precioUnitario', label: 'Precio unitario', render: (sale) => `$ ${sale.precioUnitario.toLocaleString('es-AR')}` }, { key: 'precioTotal', label: 'Precio total', render: (sale) => <strong>$ {sale.precioTotal.toLocaleString('es-AR')}</strong> },
 		{ key: 'actions', label: 'Acciones', render: (sale) => <div className="table-actions"><button type="button" className="action-edit" onClick={() => openEdit(sale)}>Editar</button><button type="button" className="action-delete" onClick={() => deleteSale(sale)}>Eliminar</button></div> },
 	]
